@@ -1,0 +1,274 @@
+{
+  "navbar": {
+    "home": "Home",
+    "catalog": "Catalog",
+    "news": "New Arrivals",
+    "about": "About Us",
+    "contacts": "Contacts",
+    "searchPlaceholder": "Search products...",
+    "favorites": "Favorites",
+    "cart": "Cart",
+    "cabinet": "Cabinet",
+    "login": "Login",
+    "logout": "Logout",
+    "language": "Language",
+    "freeShipping": "Free shipping on all orders",
+    "qualityGuarantee": "100% Quality Guarantee",
+    "trackOrder": "Track Order",
+    "help": "Help"
+  },
+  "footer": {
+    "copyright": "© 2026 JERSEYSHOP. All rights reserved.",
+    "help": "Help",
+    "terms": "Terms of Use",
+    "privacy": "Privacy Policy"
+  },
+  "home": {
+    "slides": [
+      {
+        "tag": "New Collection",
+        "title1": "Jerseys",
+        "title2": "2025/2026",
+        "description": "Original quality, breathable tech, and absolute style for the ultimate fans."
+      },
+      {
+        "tag": "Royal Style",
+        "title1": "Real",
+        "title2": "Madrid",
+        "description": "Signature pure white Madrid aesthetic. HEAT.RDY ventilation and champion fit."
+      },
+      {
+        "tag": "Vintage Classics",
+        "title1": "Retro",
+        "title2": "Legends",
+        "description": "Legendary kits from past decades. Recreated retro style and historic accuracy."
+      }
+    ],
+    "buttons": {
+      "viewCollection": "View Collection",
+      "learnMore": "Learn More"
+    },
+    "benefits": {
+      "qualityTitle": "Original Quality",
+      "qualitySubtitle": "Only official products",
+      "shippingTitle": "Free Shipping",
+      "shippingSubtitle": "For all orders above 5000 ₽",
+      "returnTitle": "Moneyback Guarantee",
+      "returnSubtitle": "30 days easy exchange & return",
+      "supportTitle": "24/7 Support",
+      "supportSubtitle": "We are always online"
+    },
+    "categories": {
+      "title": "Popular Categories",
+      "viewAll": "View all categories",
+      "premierLeague": "Premier League",
+      "laLiga": "La Liga",
+      "serieA": "Serie A",
+      "bundesliga": "Bundesliga",
+      "ligue1": "Ligue 1",
+      "retroJerseys": "Retro Jerseys",
+      "itemsCount": "items"
+    },
+    "newArrivals": "NEW ARRIVALS",
+    "newBadge": "NEW",
+    "viewAll": "VIEW ALL"
+  },
+  "auth": {
+    "loginTitle": "Sign In",
+    "loginSubtitle": "Enter your credentials to access your account",
+    "registerTitle": "Create Account",
+    "registerSubtitle": "Fill in the details to create an account",
+    "emailLabel": "Email *",
+    "passwordLabel": "Password *",
+    "firstNameLabel": "First Name *",
+    "lastNameLabel": "Last Name *",
+    "confirmPasswordLabel": "Confirm Password *",
+    "firstNamePlaceholder": "John",
+    "lastNamePlaceholder": "Doe",
+    "emailPlaceholder": "name@example.com (enter 'admin' for admin role)",
+    "loginBtn": "Sign In",
+    "loggingIn": "Signing in...",
+    "registerBtn": "Sign Up",
+    "registering": "Registering...",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "registerLink": "Sign Up",
+    "loginLink": "Sign In",
+    "backToCatalog": "Back to Catalog",
+    "errors": {
+      "emailRequired": "Please enter email",
+      "emailPattern": "Please enter a valid email",
+      "passwordRequired": "Please enter password",
+      "passwordMin": "Password must be at least 6 characters",
+      "confirmRequired": "Please confirm password",
+      "confirmMatch": "Passwords do not match",
+      "firstNameRequired": "Please enter first name",
+      "lastNameRequired": "Please enter last name"
+    }
+  },
+  "profile": {
+    "title": "My Account",
+    "subtitle": "Order history and personal account details",
+    "roleAdmin": "Administrator",
+    "roleUser": "Customer",
+    "roleGuest": "GUEST",
+    "email": "Email",
+    "phone": "Phone",
+    "defaultAddress": "Default Shipping Address",
+    "logoutBtn": "Log Out",
+    "ordersTitle": "Order History",
+    "noOrders": "You haven't placed any orders yet",
+    "orderNum": "Order #",
+    "orderTotal": "Total",
+    "orderDate": "Order Date",
+    "orderTracking": "Track: ",
+    "sizeLabel": "Size: ",
+    "quantityLabel": "Qty: ",
+    "pcs": "pcs",
+    "status": {
+      "delivered": "Delivered",
+      "processing": "Processing",
+      "pending": "Pending",
+      "paid": "Paid",
+      "failed": "Payment Failed",
+      "pendingPayment": "Awaiting Payment"
+    }
+  },
+  "contacts": {
+    "title": "Contacts",
+    "subtitle": "Get in touch with our customer support team",
+    "phoneLabel": "Customer Support Phone",
+    "emailLabel": "Company Email",
+    "addressLabel": "Our Baku Office",
+    "addressValue": "Nizami str. 142, Baku, Azerbaijan",
+    "hoursLabel": "Working Hours",
+    "hoursValue": "Daily: from 10:00 to 21:00 (GMT+4)",
+    "formTitle": "Write to us",
+    "formSubtitle": "Send a message and we will respond within 24 hours",
+    "formName": "Name *",
+    "formEmail": "Your Email *",
+    "formMessage": "Message *",
+    "formNamePlaceholder": "John",
+    "formEmailPlaceholder": "name@example.com",
+    "formMessagePlaceholder": "Enter your message text...",
+    "submitBtn": "Send Message",
+    "sentTitle": "Message Sent!",
+    "sentSubtitle": "Thank you for contacting us. We will get back to you shortly."
+  },
+  "catalog": {
+    "searchPlaceholder": "Search for your favorite jersey by name (e.g. Qarabag, Real)...",
+    "filtersTitle": "Filters",
+    "resetBtn": "Reset",
+    "leagueLabel": "League",
+    "teamLabel": "Team",
+    "sizeLabel": "Size",
+    "priceLabel": "Price (₼)",
+    "priceMinPlaceholder": "Min",
+    "priceMaxPlaceholder": "Max",
+    "allLeagues": "All Leagues",
+    "allTeams": "All Teams",
+    "mobileFiltersBtn": "Filters Setup",
+    "loading": "Loading catalog...",
+    "empty": "No products match the selected criteria.",
+    "resetAllFilters": "Reset all filters",
+    "toastSelectSize": "Please select a size!",
+    "toastRemovedFav": "Removed from favorites",
+    "toastAddedFav": "Added to favorites",
+    "toastAddedCart": "added to cart!",
+    "selectSizeLabel": "Select Size",
+    "addToCartBtn": "Add to Cart",
+    "addingToCart": "Adding..."
+  },
+  "cart": {
+    "title": "Your Cart",
+    "empty": "Your cart is empty",
+    "backToCatalog": "Return to Catalog",
+    "sizeLabel": "Size: ",
+    "subtotal": "Total Amount:",
+    "checkoutBtn": "Proceed to Checkout",
+    "errorAdd": "Failed to add item to cart"
+  },
+  "productDetails": {
+    "loading": "Loading information...",
+    "backToCatalog": "Back to catalog",
+    "selectSize": "Select size",
+    "selected": "Selected:",
+    "addToCart": "Add to cart",
+    "adding": "Adding...",
+    "featuresAndDescription": "Features & Description",
+    "season": "Season",
+    "toastSelectSize": "Please select a jersey size!",
+    "toastAddedCart": "Jersey successfully added to cart!",
+    "toastRemovedFav": "Removed from favorites",
+    "toastAddedFav": "Added to favorites",
+    "titleRemovedFav": "Remove from favorites",
+    "titleAddedFav": "Add to favorites",
+    "qarabagDesc": "Official Qarabağ FK home match jersey for the 2025/2026 season. Made from breathable, durable polyester with moisture-wicking technology ensuring optimal temperature balance during high-intensity play. Detailed with gold champion embroidery and the club crest on the chest.",
+    "realDesc": "Home jersey of the legendary royal club Real Madrid for the 2025/2026 season. Classic pure white design inspired by Madrid traditions. Features ventilation inserts, a slim premium fit, and textured fabric with signature Adidas three stripes.",
+    "azeDesc": "Official match jersey of the Azerbaijan national football team. High-precision heat-transfer national emblem on the chest, breathable micro-mesh inserts on the back for maximum cooling during play.",
+    "barcaDesc": "Barcelona away jersey for the 2025/2026 season. Exclusive colorway with gradient neon inserts. Made from recycled materials with Nike Dri-FIT ADV technology to keep you dry and cool.",
+    "milanDesc": "AC Milan third match kit. Vibrant design and color combination inspired by Italy's fashion capital. Puma dryCELL technology wicks moisture away during training.",
+    "arsenalDesc": "Arsenal London home jersey for the 2025/2026 season. Signature red and white color combination, embroidered cannon crest on the chest. Innovative Adidas HEAT.RDY moisture-wicking knit ensures maximum comfort.",
+    "liverpoolDesc": "Official Liverpool FC home match jersey for the 2025/2026 season. Signature red base with gold detailing, custom Nike crest, and Standard Chartered sponsor print.",
+    "mancityDesc": "Official Manchester City home match jersey for the 2025/2026 season. Sky blue colorway with custom Puma detailing and Etihad Airways sponsor print."
+  },
+  "about": {
+    "title": "About Us",
+    "subtitle": "History, Philosophy, and Mission of JERSEYSHOP",
+    "paragraph1": "Welcome to JERSEYSHOP — a premium conceptual football apparel store. We create a space for true game enthusiasts, bringing together iconic football jerseys, retro collections, and exclusive accessories within a unified Scandinavian minimalism.",
+    "paragraph2": "Our mission is to provide every fan and athlete access to original quality gear with an emphasis on breathable, high-tech fabrics and refined aesthetics. We believe that a football kit is not just a sports element; it is part of a global football culture, a way of self-expression on the pitch and in everyday life.",
+    "valuesTitle": "Our Values",
+    "value1Title": "Quality Without Compromise:",
+    "value1Desc": " We carefully select fabrics and materials, guaranteeing durability and comfort in all conditions.",
+    "value2Title": "Aesthetics of Minimalism:",
+    "value2Desc": " No visual noise. Just clean silhouettes and premium presentation.",
+    "value3Title": "Fan Support:",
+    "value3Desc": " We care about service, offering fast free shipping and 24/7 support."
+  },
+  "help": {
+    "title": "Help & Support Center",
+    "subtitle": "Answers to frequently asked questions from buyers",
+    "faq1Title": "1. How to choose a jersey size?",
+    "faq1Answer": "All jerseys in our catalog correspond to the standard European size chart (XS, S, M, L, XL). When choosing a size for casual loose wear, we recommend ordering one size larger than your standard size.",
+    "faq2Title": "2. How long does shipping take?",
+    "faq2Answer": "Delivery within Baku is carried out within 24 hours of order confirmation. Express shipping to other cities and regions of Azerbaijan takes 2 to 4 business days.",
+    "faq3Title": "3. Is there a money-back guarantee?",
+    "faq3Answer": "Yes, we provide a 30-day return and exchange guarantee from the date of purchase. The product must retain its original appearance, all tags, and brand packaging."
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "subtitle": "Rules and conditions of JERSEYSHOP services",
+    "intro": "Welcome to the website of JERSEYSHOP football apparel store. By using our resource, making purchases, or viewing the catalog, you agree to the following terms of use.",
+    "section1Title": "1. Registration and Account Security",
+    "section1Desc": "Buyers bear full responsibility for the confidentiality of credentials and any operations performed under their account. We commit to taking all measures to protect user data.",
+    "section2Title": "2. Prices and Product Availability",
+    "section2Desc": "All prices on the website are listed in Azerbaijani Manats (₼) or Russian Rubles (₽) depending on the selected regional locale. Prices and availability are subject to change at any time without prior notice.",
+    "section3Title": "3. Payment and Delivery",
+    "section3Desc": "Payment for orders can be made in cash upon receipt or cashless via the Stripe payment gateway. Order delivery is carried out according to the courier service regulations."
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "subtitle": "Privacy Policy and Personal Data Protection",
+    "intro": "JERSEYSHOP store cares about the security of your personal information and adheres to strict standards of personal data protection. This Privacy Policy explains what data we collect, how we use it, and how we protect it.",
+    "section1Title": "1. What information do we collect?",
+    "section1Desc": "When placing an order or registering, we collect your name, email address, contact phone number, and delivery address. This data is necessary for the correct execution of your order.",
+    "section2Title": "2. How do we protect your data?",
+    "section2Desc": "All personal data is encrypted using the SSL protocol during transmission. For online payments, we use certified Stripe security systems, which excludes access to bank card data by third parties.",
+    "section3Title": "3. Use of Cookies",
+    "section3Desc": "We use cookies to optimize the website, save items in the cart and favorites between your visits. You can disable them in your browser settings."
+  },
+  "features": {
+    "quality": {
+      "title": "HIGH QUALITY",
+      "desc": "Verified materials and excellent execution"
+    },
+    "delivery": {
+      "title": "FREE DELIVERY IN BAKU",
+      "desc": "By courier and to metro stations"
+    },
+    "support": {
+      "title": "24/7 SUPPORT",
+      "desc": "We are always available"
+    }
+  }
+}

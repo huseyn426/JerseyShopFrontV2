@@ -1,0 +1,274 @@
+{
+  "navbar": {
+    "home": "Ana səhifə",
+    "catalog": "Kataloq",
+    "news": "Yeni gələnlər",
+    "about": "Haqqımızda",
+    "contacts": "Əlaqə",
+    "searchPlaceholder": "Məhsul axtarışı...",
+    "favorites": "Seçilmişlər",
+    "cart": "Səbət",
+    "cabinet": "Kabinet",
+    "login": "Daxil ol",
+    "logout": "Çıxış",
+    "language": "Dil",
+    "freeShipping": "Bütün sifarişlərə pulsuz çatdırılma",
+    "qualityGuarantee": "100% keyfiyyət zəmanəti",
+    "trackOrder": "Sifarişin izlənilməsi",
+    "help": "Kömək"
+  },
+  "footer": {
+    "copyright": "© 2026 JERSEYSHOP. Bütün hüquqlar qorunur.",
+    "help": "Kömək",
+    "terms": "İstifadə şərtləri",
+    "privacy": "Məxfilik siyasəti"
+  },
+  "home": {
+    "slides": [
+      {
+        "tag": "Yeni kolleksiya",
+        "title1": "Cersi",
+        "title2": "2025/2026",
+        "description": "Həqiqi azarkeşlər üçün orijinal keyfiyyət, nəfəs alan texnologiyalar və qüsursuz üslub."
+      },
+      {
+        "tag": "Kral üslubu",
+        "title1": "Real",
+        "title2": "Madrid",
+        "description": "Madridin xüsusi bəyaz estetikası. HEAT.RDY ventilyasiyası və çempion kəsimi."
+      },
+      {
+        "tag": "Vintaj klassikası",
+        "title1": "Retro",
+        "title2": "Legends",
+        "description": "Keçmiş onilliklərin əfsanəvi formaları. Bərpa edilmiş retro üslubu və tarixi dəqiqlik."
+      }
+    ],
+    "buttons": {
+      "viewCollection": "Kolleksiyaya baxmaq",
+      "learnMore": "Ətraflı"
+    },
+    "benefits": {
+      "qualityTitle": "Orijinal keyfiyyət",
+      "qualitySubtitle": "Yalnız rəsmi məhsullar",
+      "shippingTitle": "Pulsuz çatdırılma",
+      "shippingSubtitle": "5000 ₽-dən yuxarı bütün sifarişlərə",
+      "returnTitle": "Geri qaytarma zəmanəti",
+      "returnSubtitle": "Dəyişdirilmə və geri qaytarılma üçün 30 gün",
+      "supportTitle": "24/7 Dəstək",
+      "supportSubtitle": "Həmişə əlaqədəyik"
+    },
+    "categories": {
+      "title": "Məşhur kateqoriyalar",
+      "viewAll": "Bütün kateqoriyalara baxmaq",
+      "premierLeague": "Premier League",
+      "laLiga": "La Liga",
+      "serieA": "Serie A",
+      "bundesliga": "Bundesliga",
+      "ligue1": "Ligue 1",
+      "retroJerseys": "Retro Jerseys",
+      "itemsCount": "məhsul"
+    },
+    "newArrivals": "YENİ GƏLƏNLƏR",
+    "newBadge": "YENİ",
+    "viewAll": "HAMISINA BAXMAQ"
+  },
+  "auth": {
+    "loginTitle": "Hesaba daxil olmaq",
+    "loginSubtitle": "Şəxsi kabinetinizə daxil olmaq üçün məlumatlarınızı daxil edin",
+    "registerTitle": "Qeydiyyat",
+    "registerSubtitle": "Yeni hesab yaratmaq üçün formanı doldurun",
+    "emailLabel": "Email *",
+    "passwordLabel": "Şifrə *",
+    "firstNameLabel": "Ad *",
+    "lastNameLabel": "Soyad *",
+    "confirmPasswordLabel": "Şifrənin təsdiqi *",
+    "firstNamePlaceholder": "Tural",
+    "lastNamePlaceholder": "Məmmədov",
+    "emailPlaceholder": "name@example.com (admin rolu üçün 'admin' daxil edin)",
+    "loginBtn": "Daxil ol",
+    "loggingIn": "Daxil olunur...",
+    "registerBtn": "Qeydiyyatdan keç",
+    "registering": "Qeydiyyatdan keçilir...",
+    "noAccount": "Hesabınız yoxdur?",
+    "haveAccount": "Artıq hesabınız var?",
+    "registerLink": "Qeydiyyatdan keç",
+    "loginLink": "Daxil ol",
+    "backToCatalog": "Kataloqa geri dön",
+    "errors": {
+      "emailRequired": "Zəhmət olmasa emailinizi daxil edin",
+      "emailPattern": "Zəhmət olmasa düzgün email daxil edin",
+      "passwordRequired": "Zəhmət olmasa şifrənizi daxil edin",
+      "passwordMin": "Şifrə ən azı 6 simvoldan ibarət olmalıdır",
+      "confirmRequired": "Zəhmət olmasa şifrəni təsdiqləyin",
+      "confirmMatch": "Şifrələr uyğun gəlmir",
+      "firstNameRequired": "Zəhmət olmasa adınızı daxil edin",
+      "lastNameRequired": "Zəhmət olmasa soyadınızı daxil edin"
+    }
+  },
+  "profile": {
+    "title": "Şəxsi kabinet",
+    "subtitle": "Alış-veriş tarixi və şəxsi profil tənzimləmələri",
+    "roleAdmin": "Administrator",
+    "roleUser": "Alıcı",
+    "roleGuest": "QONAQ",
+    "email": "Email",
+    "phone": "Telefon",
+    "defaultAddress": "Defolt çatdırılma ünvanı",
+    "logoutBtn": "Profildən çıxış et",
+    "ordersTitle": "Sifariş tarixi",
+    "noOrders": "Hələ heç bir sifarişiniz yoxdur",
+    "orderNum": "Sifariş #",
+    "orderTotal": "Cəmi",
+    "orderDate": "Sifariş tarixi",
+    "orderTracking": "İzləmə kodu: ",
+    "sizeLabel": "Ölçü: ",
+    "quantityLabel": "Say: ",
+    "pcs": "ədəd",
+    "status": {
+      "delivered": "Çatdırılıb",
+      "processing": "Emal olunur",
+      "pending": "Gözləmədə",
+      "paid": "Ödənilib",
+      "failed": "Ödəniş xətası",
+      "pendingPayment": "Ödəniş gözlənilir"
+    }
+  },
+  "contacts": {
+    "title": "Əlaqə",
+    "subtitle": "Müştəri dəstək xidmətimizlə əlaqə saxlayın",
+    "phoneLabel": "Dəstək telefonu",
+    "emailLabel": "Şirkətin email ünvanı",
+    "addressLabel": "Bakıdakı ofisimiz",
+    "addressValue": "Nizami küç. 142, Bakı, Azərbaycan",
+    "hoursLabel": "İş saatları",
+    "hoursValue": "Hər gün: 10:00-dan 21:00-dək (GMT+4)",
+    "formTitle": "Bizə yazın",
+    "formSubtitle": "Mesaj göndərin, 24 saat ərzində cavab verəcəyik",
+    "formName": "Ad *",
+    "formEmail": "Emailiniz *",
+    "formMessage": "Mesajınız *",
+    "formNamePlaceholder": "Tural",
+    "formEmailPlaceholder": "name@example.com",
+    "formMessagePlaceholder": "Mesajınızın mətnini daxil edin...",
+    "submitBtn": "Mesajı göndər",
+    "sentTitle": "Mesaj göndərildi!",
+    "sentSubtitle": "Bizimlə əlaqə saxladığınız üçün təşəkkür edirik. Yaxın vaxtda sizə cavab verəcəyik."
+  },
+  "catalog": {
+    "searchPlaceholder": "Sevdiyiniz cersini adına görə axtarın (məsələn, Qarabağ, Real)...",
+    "filtersTitle": "Filtrlər",
+    "resetBtn": "Sıfırla",
+    "leagueLabel": "Liqa",
+    "teamLabel": "Komanda",
+    "sizeLabel": "Ölçü",
+    "priceLabel": "Qiymət (₼)",
+    "priceMinPlaceholder": "Min",
+    "priceMaxPlaceholder": "Maks",
+    "allLeagues": "Bütün liqalar",
+    "allTeams": "Bütün komandalar",
+    "mobileFiltersBtn": "Filtrlərin tənzimlənməsi",
+    "loading": "Kataloq yüklənir...",
+    "empty": "Seçilmiş kriteriyalara uyğun məhsul tapılmadı.",
+    "resetAllFilters": "Bütün filtrləri sıfırla",
+    "toastSelectSize": "Zəhmət olmasa ölçü seçin!",
+    "toastRemovedFav": "Seçilmişlərdən silindi",
+    "toastAddedFav": "Seçilmişlərə əlavə olundu",
+    "toastAddedCart": "səbətə əlavə olundu!",
+    "selectSizeLabel": "Ölçü seçin",
+    "addToCartBtn": "Səbətə əlavə et",
+    "addingToCart": "Əlavə olunur..."
+  },
+  "cart": {
+    "title": "Səbətiniz",
+    "empty": "Səbətiniz boşdur",
+    "backToCatalog": "Kataloqa geri dön",
+    "sizeLabel": "Ölçü: ",
+    "subtotal": "Cəmi ödəniləcək:",
+    "checkoutBtn": "Sifarişi rəsmiləşdir",
+    "errorAdd": "Məhsulu səbətə əlavə etmək mümkün olmadı"
+  },
+  "productDetails": {
+    "loading": "Məlumat yüklənir...",
+    "backToCatalog": "Kataloqa geri",
+    "selectSize": "Ölçü seçin",
+    "selected": "Seçildi:",
+    "addToCart": "Səbətə əlavə et",
+    "adding": "Əlavə olunur...",
+    "featuresAndDescription": "Xüsusiyyətlər və təsvir",
+    "season": "Mövsüm",
+    "toastSelectSize": "Zəhmət olmasa cersinin ölçüsünü seçin!",
+    "toastAddedCart": "Cersi səbətə uğurla əlavə olundu!",
+    "toastRemovedFav": "Seçilmişlərdən silindi",
+    "toastAddedFav": "Seçilmişlərə əlavə olundu",
+    "titleRemovedFav": "Seçilmişlərdən sil",
+    "titleAddedFav": "Seçilmişlərə əlavə et",
+    "qarabagDesc": "Qarabağ FK-nın 2025/2026 mövsümü üçün rəsmi ev oyun forması. Yüksək fiziki yüklənmələr zamanı optimal temperatur balansını təmin edən, nəfəs alan və aşınmaya davamlı, rütubəti kənarlaşdıran texnologiyalı poliefirdən hazırlanmışdır. Sinə hissəsində qızılı çempionluq naxışı və klubun loqosu ilə bəzədilib.",
+    "realDesc": "Əfsanəvi kral klubu Real Madridin 2025/2026 mövsümü üçün ev forması. Madridin ənənələrindən ilhamlanan klassik bəyaz dizayn. Adidas-ın məşhur üç zolaqlı teksturlu parçasından hazırlanıb, havalandırma panelləri və bədənə oturan premium siluetə malikdir.",
+    "azeDesc": "Futbol üzrə Azərbaycan milli komandasının rəsmi oyun forması. Sinə hissəsində yüksək dəqiqlikli termotransfer üsulu ilə işlənmiş milli gerb, oyun zamanı maksimum soyutma üçün arxa hissədə nəfəs alan mikro-torlu panellər mövcuddur.",
+    "barcaDesc": "Barselonanın 2025/2026 mövsümü üçün səfər forması. Qradient neon detallarla eksklüziv rəng seçimi. Nike Dri-FIT ADV texnologiyası ilə quru və sərin saxlamaq üçün təkrar emal olunmuş materiallardan istehsal edilmişdir.",
+    "milanDesc": "Milan futbol klubunun ucuncu oyun forması desti. İtaliyanın deb paytaxtından ilhamlanan parlaq dizayn ve reng kombinasiyası. Puma dryCELL texnologiyası mesq zamanı nemi xaricə çıxarır.",
+    "arsenalDesc": "Londonun Arsenal klubunun 2025/2026 mövsümü üçün ev forması. Tanınan qırmızı-ağ rəng kombinasiyası, sinədə işlənmiş top gerbi. Adidas HEAT.RDY innovativ nəmtəmizləyici trikotajı rahatlığı təmin edir.",
+    "liverpoolDesc": "2025/2026 mövsümü üçün rəsmi Liverpul FK ev oyun forması. Qızılı detallarla bəzədilmiş klassik qırmızı rəng, Nike loqosu və Standard Chartered sponsor yazısı.",
+    "mancityDesc": "2025/2026 mövsümü üçün rəsmi Mançester Siti ev oyun forması. Puma loqosu və Etihad Airways sponsor yazısı ilə bəzədilmiş səma mavisi rəng."
+  },
+  "about": {
+    "title": "Haqqımızda",
+    "subtitle": "JERSEYSHOP-un tarixi, fəlsəfəsi və missiyası",
+    "paragraph1": "Futbol formalarının premium konseptual mağazası olan JERSEYSHOP-a xoş gəlmisiniz. Biz kult futbol formalarını, retro kolleksiyaları və eksklüziv aksesuarları vahid skandinav minimalizmi çərçivəsində birləşdirərək, oyunun əsl həvəskarları üçün məkan yaradırıq.",
+    "paragraph2": "Missiyamız — nəfəs alan texnoloji parçalara və incə estetikaya diqqət yetirərək hər bir azarkeş və idmançının orijinal keyfiyyətli formalara çıxışını təmin etməkdir. İnanırıq ki, futbol forması sadəcə idman elementi deyil, qlobal futbol mədəniyyətinin bir hissəsi, meydanda və gündəlik həyatda özünüifadə vasitəsidir.",
+    "valuesTitle": "Dəyərlərimiz",
+    "value1Title": "Güzəştsiz keyfiyyət:",
+    "value1Desc": " Biz hər bir şəraitdə davamlılıq və rahatlığa zəmanət verərək, parçaları və materialları diqqətlə seçirik.",
+    "value2Title": "Minimalizm estetikası:",
+    "value2Desc": " Vizual səs-küyə yer yoxdur. Yalnız təmiz siluetlər və premium təqdimat.",
+    "value3Title": "Azarkeşlərə dəstək:",
+    "value3Desc": " Sürətli pulsuz çatdırılma və 24/7 dəstək təklif edərək xidmət keyfiyyətinin qayğısına qalırıq."
+  },
+  "help": {
+    "title": "Kömək və Dəstək Mərkəzi",
+    "subtitle": "Müştərilərin tez-tez verdiyi sualların cavabları",
+    "faq1Title": "1. Cersinin ölçüsünü necə seçməli?",
+    "faq1Answer": "Kataloqumuzdakı bütün cersilər standart Avropa ölçü cədvəlinə (XS, S, M, L, XL) uyğundur. Sərbəst gündəlik geyim üçün ölçü seçərkən, standart ölçünüzdən bir ölçü böyük sifariş etməyi tövsiyə edirik.",
+    "faq2Title": "2. Çatdırılma nə qədər vaxt aparır?",
+    "faq2Answer": "Bakı daxilində çatdırılma sifariş təsdiqləndiyi andan etibarən 24 saat ərzində həyata keçirilir. Azərbaycanın digər şəhər və rayonlarına ekspres çatdırılma 2-dən 4 iş gününədək vaxt aparır.",
+    "faq3Title": "3. Məhsulun geri qaytarılmasına zəmanət varmı?",
+    "faq3Answer": "Bəli, biz satın alındığı andan etibarən 30 gün ərzində qaytarılma və dəyişdirilmə zəmanəti veririk. Məhsulun ilkin görünüşü, bütün orijinal etiketləri və firma qablaşdırması saxlanılmalıdır."
+  },
+  "terms": {
+    "title": "İstifadə şərtləri",
+    "subtitle": "JERSEYSHOP xidmətlərinin göstərilməsi qaydaları və şərtləri",
+    "intro": "JERSEYSHOP futbol formaları mağazasının saytına xoş gəlmisiniz. Resursumuzdan istifadə edərək, alış-veriş edərək və ya kataloqa baxaraq, aşağıdakı istifadə şərtləri ilə razılaşırsınız.",
+    "section1Title": "1. Qeydiyyat və hesabın təhlükəsizliyi",
+    "section1Desc": "Alıcılar qeydiyyat məlumatlarının məxfiliyinə və öz hesabları altında edilən hər hansı əməliyyatlara görə tam məsuliyyət daşıyırlar. Biz istifadəçi məlumatlarının qorunması üçün bütün tədbirləri görməyi öhdəmizə götürürük.",
+    "section2Title": "2. Qiymətlər və məhsulların mövcudluğu",
+    "section2Desc": "Saytdakı bütün qiymətlər seçilmiş regional lokaldan asılı olaraq Azərbaycan Manatı (₼) və ya Rusiya Rublu (₽) ilə göstərilmişdir. Qiymətlər və məhsulların mövcudluğu əvvəlcədən xəbərdarlıq edilmədən istənilən vaxt dəyişdirilə bilər.",
+    "section3Title": "3. Ödəniş və çatdırılma",
+    "section3Desc": "Sifarişlərin ödənişi qəbul zamanı nağd və ya Stripe ödəniş şlüzü vasitəsilə nağdsız qaydada həyata keçirilə bilər. Sifarişlərin çatdırılması kuryer xidmətinin müəyyən etdiyi müddətlərə uyğun olaraq yerinə yetirilir."
+  },
+  "privacy": {
+    "title": "Məxfilik siyasəti",
+    "subtitle": "Məxfilik siyasəti və şəxsi məlumatların qorunması",
+    "intro": "JERSEYSHOP mağazası şəxsi məlumatlarınızın təhlükəsizliyinə önəm verir və şəxsi məlumatların qorunması üzrə ciddi standartlara əməl edir. Bu Məxfilik Siyasəti hansı məlumatları topladığımızı, onlardan necə istifadə etdiyimizi və qoruduğumuzu izah edir.",
+    "section1Title": "1. Biz hansı məlumatları toplayırıq?",
+    "section1Desc": "Sifariş rəsmiləşdirilərkən və ya qeydiyyatdan keçərkən adınızı, e-poçt ünvanınızı, əlaqə telefonunuzu və çatdırılma ünvanınızı toplayırıq. Bu məlumatlar sifarişin düzgün yerinə yetirilməsi üçün zəruridir.",
+    "section2Title": "2. Məlumatlarınızı necə qoruyuruq?",
+    "section2Desc": "Bütün şəxsi məlumatlar ötürülmə zamanı SSL protokolu vasitəsilə şifrələnir. Onlayn ödənişlərin həyata keçirilməsi üçün sertifikatlaşdırılmış Stripe təhlükəsizlik sistemlərindən istifadə edirik ki, bu da bank kartı məlumatlarının üçüncü tərəflərə ötürülməsini istisna edir.",
+    "section3Title": "3. Cookie fayllarından istifadə",
+    "section3Desc": "Saytın fəaliyyətini optimallaşdırmaq, ziyarətləriniz arasında məhsulları səbətdə və seçilmişlərdə saxlamaq üçün cookie fayllarından istifadə edirik. Siz onların istifadəsini öz brauzerinizin tənzimləmələrindən söndürə bilərsiniz."
+  },
+  "features": {
+    "quality": {
+      "title": "YÜKSƏK KEYFİYYƏT",
+      "desc": "Yoxlanılmış materiallar və mükəmməl icra"
+    },
+    "delivery": {
+      "title": "BAKI DAXİLİ PULSUZ ÇATDIRILMA",
+      "desc": "Kuryer vasitəsilə və metro stansiyalarına"
+    },
+    "support": {
+      "title": "24/7 DƏSTƏK",
+      "desc": "Həmişə əlaqədəyik"
+    }
+  }
+}
