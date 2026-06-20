@@ -1,14 +1,16 @@
 "use client";
 
-import React, { use, useEffect } from "react";
+import React, { use } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { Lock, ChevronLeft, Eye, EyeOff, AlertCircle } from "lucide-react";
+import { Lock, Mail, ChevronLeft, Eye, EyeOff, Hash } from "lucide-react";
 import toast from "react-hot-toast";
 import apiClient from "@/lib/api/client";
 
 interface ResetPasswordFormInput {
+  email: string;
+  token: string;
   newPassword: string;
   confirmPassword: string;
 }
@@ -22,9 +24,8 @@ export default function ResetPasswordPage({ params }: PageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Retrieve email and token from URL parameters
-  const email = searchParams.get("email");
-  const token = searchParams.get("token");
+  // Pre-populate email if it is present in the URL parameters
+  const initialEmail = searchParams.get("email") || "";
 
   const [showPassword, setShowPassword] = React.useState(false);
 
@@ -33,50 +34,68 @@ export default function ResetPasswordPage({ params }: PageProps) {
       case "ru":
         return {
           title: "Сброс пароля",
-          subtitle: "Введите новый пароль для вашего аккаунта",
+          subtitle: "Введите код из письма и ваш новый пароль",
+          emailLabel: "Email *",
+          emailPlaceholder: "name@example.com",
+          codeLabel: "Код сброса пароля *",
+          codePlaceholder: "Код из письма",
           passwordLabel: "Новый пароль *",
           confirmLabel: "Подтвердите новый пароль *",
           submitBtn: "Сбросить пароль",
           resetting: "Сброс...",
           backToLogin: "Вернуться к входу",
           success: "Пароль успешно изменен! Вы будете перенаправлены на страницу входа.",
-          errorInvalidParams: "Ссылка для сброса пароля недействительна. Пожалуйста, запросите ссылку заново.",
           passwordRequired: "Пожалуйста, введите пароль",
           passwordMin: "Пароль должен быть не менее 6 символов",
           confirmRequired: "Пожалуйста, подтвердите пароль",
           confirmMatch: "Пароли не совпадают",
+          emailRequired: "Пожалуйста, введите email",
+          emailPattern: "Пожалуйста, введите корректный email",
+          codeRequired: "Пожалуйста, введите код сброса пароля",
         };
       case "en":
         return {
           title: "Reset Password",
-          subtitle: "Enter a new password for your account",
+          subtitle: "Enter the code sent to your email and your new password",
+          emailLabel: "Email *",
+          emailPlaceholder: "name@example.com",
+          codeLabel: "Reset Code *",
+          codePlaceholder: "Code from email",
           passwordLabel: "New Password *",
           confirmLabel: "Confirm New Password *",
           submitBtn: "Reset Password",
           resetting: "Resetting...",
           backToLogin: "Back to login",
           success: "Password reset successfully! Redirecting you to login page.",
-          errorInvalidParams: "The password reset link is invalid. Please request a new link.",
           passwordRequired: "Please enter your password",
           passwordMin: "Password must be at least 6 characters",
           confirmRequired: "Please confirm your password",
           confirmMatch: "Passwords do not match",
+          emailRequired: "Please enter your email",
+          emailPattern: "Please enter a valid email",
+          codeRequired: "Please enter the reset code",
         };
       default: // default "az"
         return {
           title: "Şifrənin sıfırlanması",
-          subtitle: "Hesabınız üçün yeni şifrəni daxil edin",
+          subtitle: "E-mailinizə göndərilmiş bərpa kodunu və yeni şifrənizi daxil edin",
+          emailLabel: "E-mail *",
+          emailPlaceholder: "name@example.com",
+          codeLabel: "Bərpa kodu *",
+          codePlaceholder: "E-maildəki kod",
           passwordLabel: "Yeni şifrə *",
           confirmLabel: "Yeni şifrənin təsdiqi *",
           submitBtn: "Şifrəni yenilə",
           resetting: "Sıfırlanır...",
           backToLogin: "Giriş səhifəsinə qayıt",
           success: "Şifrə uğurla dəyişdirildi! Giriş səhifəsinə yönləndirilirsiniz.",
-          errorInvalidParams: "Şifrə sıfırlama linki yanlışdır. Zəhmət olmasa, yenidən sorğu göndərin.",
           passwordRequired: "Zəhmət olmasa şifrəni daxil edin",
           passwordMin: "Şifrə ən azı 6 simvoldan ibarət olmalıdır",
           confirmRequired: "Zəhmət olmasa şifrəni təsdiqləyin",
           confirmMatch: "Şifrələr uyğun gəlmir",
+          emailRequired: "Zəhmət olmasa e-mail daxil edin",
+          emailPattern: "Zəhmət olmasa düzgün e-mail daxil edin",
+          codeRequired: "Zəhmət olmasa bərpa kodunu daxil edin",
         };
     }
   };
@@ -90,6 +109,8 @@ export default function ResetPasswordPage({ params }: PageProps) {
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormInput>({
     defaultValues: {
+      email: initialEmail,
+      token: "",
       newPassword: "",
       confirmPassword: "",
     },
@@ -98,16 +119,11 @@ export default function ResetPasswordPage({ params }: PageProps) {
   const newPasswordVal = watch("newPassword");
 
   const onSubmit = async (data: ResetPasswordFormInput) => {
-    if (!email || !token) {
-      toast.error(labels.errorInvalidParams);
-      return;
-    }
-
     try {
       // POST строго по контракту Swagger ResetPasswordDto: { email, token, newPassword }
       await apiClient.post("/Auth/reset-password", {
-        email: email,
-        token: token,
+        email: data.email.trim(),
+        token: data.token.trim(),
         newPassword: data.newPassword,
       });
 
@@ -117,13 +133,10 @@ export default function ResetPasswordPage({ params }: PageProps) {
       }, 2500);
     } catch (err: any) {
       console.error("Password reset failed:", err);
-      const errMsg = err.message || (locale === "ru" ? "Ошибка сброса. Возможно, ссылка устарела." : locale === "az" ? "Yenilənmə zamanı xəta. Linkin vaxtı bitmiş ola bilər." : "Failed to reset password. Link may have expired.");
+      const errMsg = err.message || (locale === "ru" ? "Не удалось сбросить пароль. Проверьте код." : locale === "az" ? "Şifrə sıfırlanmadı. Kodu yoxlayın." : "Failed to reset password. Please check the code.");
       toast.error(errMsg);
     }
   };
-
-  // If parameters are missing in client-side search parameters
-  const isInvalidLink = !email || !token;
 
   return (
     <div className="bg-white min-h-[75vh] flex flex-col items-center justify-center px-4 py-10">
@@ -144,97 +157,146 @@ export default function ResetPasswordPage({ params }: PageProps) {
             <h1 className="text-xl font-black text-slate-900 uppercase tracking-widest">
               {labels.title}
             </h1>
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider leading-relaxed max-w-[290px] mx-auto">
               {labels.subtitle}
             </p>
           </div>
 
-          {isInvalidLink ? (
-            <div className="p-4 bg-red-50 border border-red-100 text-red-650 rounded-xl flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 shrink-0 stroke-[1.5]" />
-              <p className="text-xs font-bold uppercase tracking-wider leading-relaxed">
-                {labels.errorInvalidParams}
-              </p>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            
+            {/* Email Field */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                {labels.emailLabel}
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 stroke-[1.5]" />
+                <input
+                  type="email"
+                  placeholder={labels.emailPlaceholder}
+                  className={`w-full text-base pl-12 pr-4 py-3.5 border rounded-xl bg-white outline-hidden transition-all ${
+                    errors.email
+                      ? "border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                      : "border-slate-200 focus:border-slate-900"
+                  }`}
+                  {...register("email", {
+                    required: labels.emailRequired,
+                    pattern: {
+                      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                      message: labels.emailPattern,
+                    },
+                  })}
+                />
+              </div>
+              {errors.email && (
+                <p className="text-[10px] font-bold text-red-650 uppercase tracking-wide">
+                  {errors.email.message}
+                </p>
+              )}
             </div>
-          ) : (
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              
-              {/* New Password */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
-                  {labels.passwordLabel}
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 stroke-[1.5]" />
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
-                    className={`w-full text-base pl-12 pr-12 py-3.5 border rounded-xl bg-white outline-hidden transition-all ${
-                      errors.newPassword
-                        ? "border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                        : "border-slate-200 focus:border-slate-900"
-                    }`}
-                    {...register("newPassword", {
-                      required: labels.passwordRequired,
-                      minLength: {
-                        value: 6,
-                        message: labels.passwordMin,
-                      },
-                    })}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                  </button>
-                </div>
-                {errors.newPassword && (
-                  <p className="text-[10px] font-bold text-red-650 uppercase tracking-wide">
-                    {errors.newPassword.message}
-                  </p>
-                )}
-              </div>
 
-              {/* Confirm Password */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
-                  {labels.confirmLabel}
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 stroke-[1.5]" />
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
-                    className={`w-full text-base pl-12 pr-4 py-3.5 border rounded-xl bg-white outline-hidden transition-all ${
-                      errors.confirmPassword
-                        ? "border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                        : "border-slate-200 focus:border-slate-900"
-                    }`}
-                    {...register("confirmPassword", {
-                      required: labels.confirmRequired,
-                      validate: (val) => val === newPasswordVal || labels.confirmMatch,
-                    })}
-                  />
-                </div>
-                {errors.confirmPassword && (
-                  <p className="text-[10px] font-bold text-red-650 uppercase tracking-wide">
-                    {errors.confirmPassword.message}
-                  </p>
-                )}
+            {/* Code Field (token) */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                {labels.codeLabel}
+              </label>
+              <div className="relative">
+                <Hash className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 stroke-[1.5]" />
+                <input
+                  type="text"
+                  placeholder={labels.codePlaceholder}
+                  className={`w-full text-base pl-12 pr-4 py-3.5 border rounded-xl bg-white outline-hidden transition-all ${
+                    errors.token
+                      ? "border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                      : "border-slate-200 focus:border-slate-900"
+                  }`}
+                  {...register("token", {
+                    required: labels.codeRequired,
+                  })}
+                />
               </div>
+              {errors.token && (
+                <p className="text-[10px] font-bold text-red-650 uppercase tracking-wide">
+                  {errors.token.message}
+                </p>
+              )}
+            </div>
 
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-4 bg-slate-900 hover:bg-red-655 text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-colors duration-300 disabled:bg-slate-350 disabled:cursor-not-allowed cursor-pointer"
-              >
-                {isSubmitting ? labels.resetting : labels.submitBtn}
-              </button>
-            </form>
-          )}
+            {/* New Password */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                {labels.passwordLabel}
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 stroke-[1.5]" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  className={`w-full text-base pl-12 pr-12 py-3.5 border rounded-xl bg-white outline-hidden transition-all ${
+                    errors.newPassword
+                      ? "border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                      : "border-slate-200 focus:border-slate-900"
+                  }`}
+                  {...register("newPassword", {
+                    required: labels.passwordRequired,
+                    minLength: {
+                      value: 6,
+                      message: labels.passwordMin,
+                    },
+                  })}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
+              {errors.newPassword && (
+                <p className="text-[10px] font-bold text-red-650 uppercase tracking-wide">
+                  {errors.newPassword.message}
+                </p>
+              )}
+            </div>
+
+            {/* Confirm Password */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                {labels.confirmLabel}
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 stroke-[1.5]" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  className={`w-full text-base pl-12 pr-4 py-3.5 border rounded-xl bg-white outline-hidden transition-all ${
+                    errors.confirmPassword
+                      ? "border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                      : "border-slate-200 focus:border-slate-900"
+                  }`}
+                  {...register("confirmPassword", {
+                    required: labels.confirmRequired,
+                    validate: (val) => val === newPasswordVal || labels.confirmMatch,
+                  })}
+                />
+              </div>
+              {errors.confirmPassword && (
+                <p className="text-[10px] font-bold text-red-650 uppercase tracking-wide">
+                  {errors.confirmPassword.message}
+                </p>
+              )}
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full py-4 bg-slate-900 hover:bg-red-655 text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-colors duration-300 disabled:bg-slate-350 disabled:cursor-not-allowed cursor-pointer"
+            >
+              {isSubmitting ? labels.resetting : labels.submitBtn}
+            </button>
+          </form>
         </div>
 
       </div>

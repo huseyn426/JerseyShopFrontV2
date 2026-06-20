@@ -2,6 +2,7 @@
 
 import React, { use } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Mail, ChevronLeft } from "lucide-react";
 import { getDictionary } from "@/lib/dictionary";
@@ -18,49 +19,47 @@ interface PageProps {
 
 export default function ForgotPasswordPage({ params }: PageProps) {
   const { locale } = use(params);
+  const router = useRouter();
   const dict = getDictionary(locale);
 
   const getPageLabels = () => {
     switch (locale) {
       case "ru":
         return {
-          title: "Забыли пароль?",
-          subtitle: "Введите ваш e-mail для получения ссылки на сброс пароля",
+          title: "Восстановление пароля",
+          subtitle: "Введите ваш e-mail для получения кода сброса пароля",
           placeholder: "name@example.com",
           emailLabel: "Email *",
-          submitBtn: "Отправить ссылку",
+          submitBtn: "Получить код",
           sending: "Отправка...",
           backToLogin: "Вернуться к входу",
-          success: "Если этот e-mail зарегистрирован, ссылка для сброса пароля отправлена.",
-          error: "Произошла ошибка при отправке. Пожалуйста, попробуйте позже.",
+          success: "Код для сброса пароля отправлен на ваш e-mail.",
           emailRequired: "Пожалуйста, введите email",
           emailPattern: "Пожалуйста, введите корректный email",
         };
       case "en":
         return {
-          title: "Forgot Password?",
-          subtitle: "Enter your email to receive a password reset link",
+          title: "Reset Password Request",
+          subtitle: "Enter your email to receive a password reset code",
           placeholder: "name@example.com",
           emailLabel: "Email *",
-          submitBtn: "Send reset link",
+          submitBtn: "Get Code",
           sending: "Sending...",
           backToLogin: "Back to login",
-          success: "If this email is registered, a password reset link has been sent.",
-          error: "An error occurred. Please try again later.",
+          success: "A password reset code has been sent to your email.",
           emailRequired: "Please enter your email",
           emailPattern: "Please enter a valid email",
         };
       default: // default "az"
         return {
-          title: "Şifrəni unutmusunuz?",
-          subtitle: "Şifrəni sıfırlamaq üçün e-mail ünvanınızı daxil edin",
+          title: "Şifrənin bərpası",
+          subtitle: "Şifrə sıfırlama kodunu əldə etmək üçün e-mail ünvanınızı daxil edin",
           placeholder: "name@example.com",
           emailLabel: "Email *",
-          submitBtn: "Sıfırlama linkini göndər",
+          submitBtn: "Kodu əldə et",
           sending: "Göndərilir...",
           backToLogin: "Giriş səhifəsinə qayıt",
-          success: "Əgər bu e-mail qeydiyyatdan keçibsə, sıfırlama linki göndərildi.",
-          error: "Xəta baş verdi. Yenidən cəhd edin.",
+          success: "Şifrə sıfırlama kodu e-mail ünvanınıza göndərildi.",
           emailRequired: "Zəhmət olmasa e-mail daxil edin",
           emailPattern: "Zəhmət olmasa düzgün e-mail daxil edin",
         };
@@ -73,7 +72,6 @@ export default function ForgotPasswordPage({ params }: PageProps) {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    reset,
   } = useForm<ForgotPasswordFormInput>({
     defaultValues: {
       email: "",
@@ -86,12 +84,13 @@ export default function ForgotPasswordPage({ params }: PageProps) {
         email: data.email,
       });
       toast.success(labels.success);
-      reset();
+      // Immediately redirect to reset password page pre-filling the email in query string
+      router.push(`/${locale}/reset-password?email=${encodeURIComponent(data.email)}`);
     } catch (err: any) {
       console.error("Forgot password request failed:", err);
-      // We still show success toast to prevent user enumeration
+      // We still redirect to prevent user enumeration
       toast.success(labels.success);
-      reset();
+      router.push(`/${locale}/reset-password?email=${encodeURIComponent(data.email)}`);
     }
   };
 
