@@ -128,9 +128,17 @@ export default function LoginPage({ params }: PageProps) {
 
             {/* Password Field */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
-                {dict.auth.passwordLabel}
-              </label>
+              <div className="flex justify-between items-center">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                  {dict.auth.passwordLabel}
+                </label>
+                <Link
+                  href={`/${locale}/forgot-password`}
+                  className="text-[10px] font-bold text-slate-400 hover:text-red-655 transition-colors uppercase tracking-wider"
+                >
+                  {locale === "ru" ? "Забыли пароль?" : locale === "az" ? "Şifrəni unutmusunuz?" : "Forgot password?"}
+                </Link>
+              </div>
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 stroke-[1.5]" />
                 <input
