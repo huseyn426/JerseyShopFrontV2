@@ -1,8 +1,8 @@
 "use client";
 
-import React, { use } from "react";
+import React, { use, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { useAuth } from "@/store/useAuthStore";
 import { Lock, Mail, ChevronLeft } from "lucide-react";
@@ -22,7 +22,22 @@ export default function LoginPage({ params }: PageProps) {
   const { locale } = use(params);
   const dict = getDictionary(locale);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login } = useAuth();
+
+  useEffect(() => {
+    if (searchParams.get("expired") === "true") {
+      toast.error(
+        locale === "ru"
+          ? "Время вашей сессии истекло. Пожалуйста, войдите в систему снова."
+          : locale === "az"
+          ? "Sessiyanızın müddəti bitdi. Zəhmət olmasa yenidən daxil olun."
+          : "Your session has expired. Please log in again."
+      );
+      // Clean up the URL query parameter
+      router.replace(`/${locale}/login`);
+    }
+  }, [searchParams, locale, router]);
 
   const {
     register,

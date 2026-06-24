@@ -7,11 +7,12 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { useCartStore, useCartItems } from "@/store/useCartStore";
 import { ShoppingBag, ChevronLeft, CreditCard } from "lucide-react";
-import { ProductSize, CreateOrderDto, CreateOrderItemDto, CreateShippingAddressDto, ShippingAddressDto } from "@/types/api.generated";
+import { ProductSize, CreateOrderDto, CreateOrderItemDto, CreateShippingAddressDto, ShippingAddressDto, PaymentSessionResultDto } from "@/types/api.generated";
 import apiClient from "@/lib/api/client";
 import ordersApi from "@/lib/api/orders";
 import toast from "react-hot-toast";
 import { ApiResponse } from "@/types/api.generated";
+import { getDictionary } from "@/lib/dictionary";
 
 interface CheckoutFormInput {
   name: string;
@@ -36,6 +37,7 @@ const sizeStringMap: Record<ProductSize, string> = {
 
 export default function CheckoutPage({ params }: PageProps) {
   const { locale } = use(params);
+  const dict = getDictionary(locale);
   const router = useRouter();
   const items = useCartItems();
   const clearCart = useCartStore((state) => state.clearCart);
@@ -50,7 +52,7 @@ export default function CheckoutPage({ params }: PageProps) {
       phone: "",
       city: "",
       address: "",
-      country: "Azerbaijan",
+      country: locale === "az" ? "Azərbaycan" : locale === "en" ? "Azerbaijan" : "Азербайджан",
     },
   });
 
@@ -72,11 +74,26 @@ export default function CheckoutPage({ params }: PageProps) {
         isDefault: false,
       };
 
-      const addressResponse = await apiClient.post<ApiResponse<ShippingAddressDto>>("/Addresses", addressDto);
-      const addressId = addressResponse.data?.data?.id;
+      let addressId: string | null = null;
+      try {
+        const addressResponse = await apiClient.post<ApiResponse<ShippingAddressDto>>("/Addresses", addressDto);
+        addressId = addressResponse.data?.data?.id || null;
+      } catch (addrErr) {
+        console.warn("Could not save address to profile, using inline address instead:", addrErr);
+      }
 
-      if (!addressId) {
-        throw new Error("Не удалось сохранить адрес доставки на сервере");
+      // 1.5 Sync local Zustand cart with database cart to avoid "Cannot checkout with an empty cart"
+      try {
+        await apiClient.delete("/Cart");
+        for (const item of items) {
+          await apiClient.post("/Cart", {
+            productVariantId: item.productVariant.id,
+            quantity: item.quantity,
+          });
+        }
+      } catch (syncErr: any) {
+        console.error("Cart database synchronization failed:", syncErr);
+        throw new Error(syncErr.message || (locale === "az" ? "Səbəti serverlə sinxronlaşdırmaq mümkün olmadı. Zəhmət olmasa yenidən cəhd edin." : locale === "en" ? "Failed to synchronize cart with the server. Please try again." : "Не удалось синхронизировать корзину с сервером. Пожалуйста, попробуйте еще раз."));
       }
 
       // 2. Create the order using ordersApi.create
@@ -90,22 +107,51 @@ export default function CheckoutPage({ params }: PageProps) {
         shippingAddress: data.address,
         shippingCity: data.city,
         shippingCountry: data.country,
-        notes: "Заказ оформлен через Next.js корзину",
+        notes: locale === "az" ? "Sifariş Next.js səbəti vasitəsilə rəsmiləşdirilib" : locale === "en" ? "Order placed via Next.js cart" : "Заказ оформлен через Next.js корзину",
         items: orderItems,
       };
 
       const orderResponse = await ordersApi.create(orderDto);
       
-      if (orderResponse.success) {
-        toast.success("Заказ успешно оформлен!");
-        clearCart();
-        router.push(`/${locale}/payment-success`);
+      if (orderResponse.success && orderResponse.data?.id) {
+        const orderId = orderResponse.data.id;
+        toast.success(dict.checkout.successToast);
+
+        // Generate a unique idempotency key for payment session creation
+        const idempotencyKey = typeof window !== "undefined" && window.crypto?.randomUUID 
+          ? window.crypto.randomUUID() 
+          : `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+
+        const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+        
+        // Call the backend to create a Stripe checkout session
+        const sessionResponse = await apiClient.post<ApiResponse<PaymentSessionResultDto>>(
+          "/Payments/checkout-session",
+          {
+            orderId,
+            successUrl: `${origin}/${locale}/payment-success`,
+            cancelUrl: `${origin}/${locale}/payment-cancel`,
+          },
+          {
+            headers: {
+              "X-Idempotency-Key": idempotencyKey,
+            },
+          }
+        );
+
+        const checkoutUrl = sessionResponse.data?.data?.checkoutUrl;
+
+        if (checkoutUrl) {
+          window.location.href = checkoutUrl;
+        } else {
+          throw new Error(locale === "az" ? "Ödəniş xidmətindən ödəniş linki alınmadı." : locale === "en" ? "Failed to obtain payment link from the payment service." : "Не удалось получить ссылку на оплату от платежного сервиса");
+        }
       } else {
-        throw new Error(orderResponse.message || "Ошибка при создании заказа");
+        throw new Error(orderResponse.message || (locale === "az" ? "Sifariş yaradılarkən xəta baş verdi" : locale === "en" ? "Error creating the order" : "Ошибка при создании заказа"));
       }
     } catch (err: any) {
       console.error("Checkout submission failed:", err);
-      toast.error(err.message || "Не удалось оформить заказ. Попробуйте еще раз.");
+      toast.error(err.message || (locale === "az" ? "Sifarişi rəsmiləşdirmək mümkün olmadı. Yenidən cəhd edin." : locale === "en" ? "Failed to place the order. Please try again." : "Не удалось оформить заказ. Попробуйте еще раз."));
     }
   };
 
@@ -118,17 +164,17 @@ export default function CheckoutPage({ params }: PageProps) {
           </div>
           <div className="space-y-2">
             <h1 className="text-xl font-black text-slate-900 uppercase tracking-widest">
-              Ваша корзина пуста
+              {dict.checkout.emptyTitle}
             </h1>
             <p className="text-slate-500 text-sm">
-              Пожалуйста, выберите хотя бы одну джерси в каталоге, чтобы приступить к оформлению заказа.
+              {dict.checkout.emptyDesc}
             </p>
           </div>
           <Link
             href={`/${locale}/catalog`}
             className="inline-block w-full py-4 bg-slate-900 text-white font-bold text-xs uppercase tracking-widest rounded-xl hover:bg-red-600 transition-colors duration-300"
           >
-            Вернуться к покупкам
+            {dict.checkout.backToCatalog}
           </Link>
         </div>
       </div>
@@ -146,20 +192,20 @@ export default function CheckoutPage({ params }: PageProps) {
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-slate-900 uppercase tracking-wider transition-colors"
           >
             <ChevronLeft className="h-4 w-4" />
-            <span>Вернуться в каталог</span>
+            <span>{dict.checkout.backToCatalogLink}</span>
           </Link>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           
           {/* Left Side: Delivery Details Form */}
-          <div className="lg:col-span-7 bg-white border border-slate-100 rounded-2xl p-6 md:p-8 space-y-6">
+          <div className="lg:col-span-7 bg-white border border-slate-100 rounded-2xl p-4 sm:p-6 md:p-8 space-y-6">
             <div className="space-y-1">
               <h2 className="text-lg font-black text-slate-900 uppercase tracking-widest">
-                Оформление заказа
+                {dict.checkout.title}
               </h2>
               <p className="text-xs text-slate-450 font-bold uppercase tracking-wider">
-                Заполните адрес доставки и контактные данные
+                {dict.checkout.subtitle}
               </p>
             </div>
 
@@ -168,21 +214,21 @@ export default function CheckoutPage({ params }: PageProps) {
               {/* Name field */}
               <div className="space-y-1.5">
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
-                  Имя и фамилия *
+                  {dict.checkout.fullNameLabel}
                 </label>
                 <input
                   type="text"
-                  placeholder="Иван Иванов"
-                  className={`w-full text-sm p-3.5 border rounded-xl bg-white outline-hidden transition-all ${
+                  placeholder={dict.checkout.fullNamePlaceholder}
+                  className={`w-full text-sm p-3 md:p-3.5 border rounded-xl bg-white outline-hidden transition-all ${
                     errors.name
                       ? "border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500"
                       : "border-slate-200 focus:border-slate-900"
                   }`}
                   {...register("name", {
-                    required: "Пожалуйста, введите имя и фамилию",
+                    required: dict.checkout.fullNameRequired,
                     minLength: {
                       value: 3,
-                      message: "Имя должно содержать не менее 3 символов",
+                      message: dict.checkout.fullNameMin,
                     },
                   })}
                 />
@@ -196,21 +242,21 @@ export default function CheckoutPage({ params }: PageProps) {
               {/* Phone field */}
               <div className="space-y-1.5">
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
-                  Номер телефона *
+                  {dict.checkout.phoneLabel}
                 </label>
                 <input
                   type="tel"
-                  placeholder="+994 (50) 000-00-00"
-                  className={`w-full text-sm p-3.5 border rounded-xl bg-white outline-hidden transition-all ${
+                  placeholder={dict.checkout.phonePlaceholder}
+                  className={`w-full text-sm p-3 md:p-3.5 border rounded-xl bg-white outline-hidden transition-all ${
                     errors.phone
                       ? "border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500"
                       : "border-slate-200 focus:border-slate-900"
                   }`}
                   {...register("phone", {
-                    required: "Пожалуйста, введите номер телефона",
+                    required: dict.checkout.phoneRequired,
                     pattern: {
                       value: /^[\d\s()+-]{7,20}$/,
-                      message: "Пожалуйста, введите корректный номер телефона",
+                      message: dict.checkout.phonePattern,
                     },
                   })}
                 />
@@ -224,18 +270,18 @@ export default function CheckoutPage({ params }: PageProps) {
               {/* City field */}
               <div className="space-y-1.5">
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
-                  Город *
+                  {dict.checkout.cityLabel}
                 </label>
                 <input
                   type="text"
-                  placeholder="Баку / Сумгаит / Гянджа"
-                  className={`w-full text-sm p-3.5 border rounded-xl bg-white outline-hidden transition-all ${
+                  placeholder={dict.checkout.cityPlaceholder}
+                  className={`w-full text-sm p-3 md:p-3.5 border rounded-xl bg-white outline-hidden transition-all ${
                     errors.city
                       ? "border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500"
                       : "border-slate-200 focus:border-slate-900"
                   }`}
                   {...register("city", {
-                    required: "Пожалуйста, укажите город доставки",
+                    required: dict.checkout.cityRequired,
                   })}
                 />
                 {errors.city && (
@@ -248,18 +294,18 @@ export default function CheckoutPage({ params }: PageProps) {
               {/* Country field */}
               <div className="space-y-1.5">
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
-                  Страна *
+                  {dict.checkout.countryLabel}
                 </label>
                 <input
                   type="text"
-                  placeholder="Азербайджан"
-                  className={`w-full text-sm p-3.5 border rounded-xl bg-white outline-hidden transition-all ${
+                  placeholder={dict.checkout.countryPlaceholder}
+                  className={`w-full text-sm p-3 md:p-3.5 border rounded-xl bg-white outline-hidden transition-all ${
                     errors.country
                       ? "border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500"
                       : "border-slate-200 focus:border-slate-900"
                   }`}
                   {...register("country", {
-                    required: "Пожалуйста, укажите страну доставки",
+                    required: dict.checkout.countryRequired,
                   })}
                 />
                 {errors.country && (
@@ -272,18 +318,18 @@ export default function CheckoutPage({ params }: PageProps) {
               {/* Address field */}
               <div className="space-y-1.5">
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
-                  Адрес доставки *
+                  {dict.checkout.addressLabel}
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Улица, дом, квартира / офис"
-                  className={`w-full text-sm p-3.5 border rounded-xl bg-white outline-hidden transition-all resize-none ${
+                  placeholder={dict.checkout.addressPlaceholder}
+                  className={`w-full text-sm p-3 md:p-3.5 border rounded-xl bg-white outline-hidden transition-all resize-none ${
                     errors.address
                       ? "border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500"
                       : "border-slate-200 focus:border-slate-900"
                   }`}
                   {...register("address", {
-                    required: "Пожалуйста, введите точный адрес доставки",
+                    required: dict.checkout.addressRequired,
                   })}
                 />
                 {errors.address && (
@@ -300,7 +346,11 @@ export default function CheckoutPage({ params }: PageProps) {
                 className="w-full flex items-center justify-center gap-2 py-4 bg-slate-900 hover:bg-red-600 text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-colors duration-300 disabled:bg-slate-300 disabled:cursor-not-allowed cursor-pointer"
               >
                 <CreditCard className="h-4 w-4 stroke-[1.5]" />
-                <span>{isSubmitting ? "Обработка..." : "Оплатить заказ"}</span>
+                <span>
+                  {isSubmitting 
+                    ? (locale === "az" ? "Gözləyin..." : locale === "en" ? "Processing..." : "Обработка...") 
+                    : dict.checkout.submitBtn}
+                </span>
               </button>
             </form>
           </div>
@@ -308,7 +358,7 @@ export default function CheckoutPage({ params }: PageProps) {
           {/* Right Side: Order Summary */}
           <div className="lg:col-span-5 bg-slate-50/50 border border-slate-100 rounded-2xl p-6 md:p-8 space-y-6">
             <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest">
-              Ваш заказ
+              {dict.checkout.yourOrder}
             </h3>
 
             {/* List of items */}
@@ -339,7 +389,7 @@ export default function CheckoutPage({ params }: PageProps) {
                           {item.product.name}
                         </h4>
                         <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                          Размер: {sizeLabel} • Кол-во: {item.quantity} шт.
+                          {dict.checkout.sizeLabel}: {sizeLabel} • {dict.checkout.qtyLabel}: {item.quantity} {dict.checkout.pcs}
                         </p>
                       </div>
                       <span className="text-xs font-black text-slate-900 font-mono mt-1 block">
@@ -354,16 +404,16 @@ export default function CheckoutPage({ params }: PageProps) {
             {/* Price breakdown */}
             <div className="pt-6 border-t border-slate-150 space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-400 uppercase tracking-wider">Подитог</span>
+                <span className="font-bold text-slate-400 uppercase tracking-wider">{dict.checkout.subtotal}</span>
                 <span className="font-black text-slate-850 font-mono">{subtotal.toFixed(2)} ₼</span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-400 uppercase tracking-wider">Доставка</span>
-                <span className="font-black text-slate-850 uppercase tracking-wider">Бесплатно</span>
+                <span className="font-bold text-slate-400 uppercase tracking-wider">{dict.checkout.delivery}</span>
+                <span className="font-black text-slate-850 uppercase tracking-wider">{dict.checkout.free}</span>
               </div>
               <div className="h-px bg-slate-150 my-2" />
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">Всего к оплате</span>
+                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">{dict.checkout.total}</span>
                 <span className="text-lg font-black text-slate-950 font-mono">{subtotal.toFixed(2)} ₼</span>
               </div>
             </div>

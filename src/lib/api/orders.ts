@@ -32,8 +32,16 @@ export const ordersApi = {
   /**
    * Create a new order
    */
-  create: async (dto: CreateOrderDto) => {
-    const response = await apiClient.post<ApiResponse<OrderDto>>("/Orders", dto);
+  create: async (dto: CreateOrderDto, idempotencyKey?: string) => {
+    const key = idempotencyKey || (typeof window !== "undefined" && window.crypto?.randomUUID
+      ? window.crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`);
+
+    const response = await apiClient.post<ApiResponse<OrderDto>>("/Orders", dto, {
+      headers: {
+        "X-Idempotency-Key": key,
+      },
+    });
     return response.data;
   },
 

@@ -1,5 +1,6 @@
 import axios, { AxiosError } from "axios";
 import { ApiResponse, ProblemDetails } from "@/types/api.generated";
+import { useAuthStore } from "@/store/useAuthStore";
 
 if (typeof process !== "undefined") {
   process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
@@ -30,23 +31,11 @@ const isValidJwt = (token: string | null | undefined): boolean => {
 const getAuthToken = () => {
   if (typeof window === "undefined") return null;
   try {
-    const token = localStorage.getItem("token");
+    const token = useAuthStore.getState().token;
     if (isValidJwt(token)) return token ? token.trim() : null;
-
-    const authStorage = localStorage.getItem("jerseyshop-auth-storage");
-    if (authStorage) {
-      const parsed = JSON.parse(authStorage);
-      const stateToken = parsed?.state?.token;
-      if (isValidJwt(stateToken)) return stateToken.trim();
-    }
   } catch (e) {
-    console.error("Error reading token from localStorage:", e);
+    console.error("Error reading token from useAuthStore:", e);
   }
-
-  const match = document.cookie.match(/(^|;)\s*token\s*=\s*([^;]+)/);
-  const cookieToken = match ? match[2] : null;
-  if (isValidJwt(cookieToken)) return cookieToken ? cookieToken.trim() : null;
-
   return null;
 };
 
@@ -81,6 +70,18 @@ apiClient.interceptors.response.use(
       const isUrlAdmin = requestUrl.includes("/admin");
       const isPathAdmin = typeof window !== "undefined" && window.location.pathname.includes("/admin");
       
+      // Auto-logout expired customer token (avoiding loop on login/logout requests)
+      if (status === 401 && !isUrlAdmin && !isPathAdmin && !requestUrl.includes("/Auth/login") && !requestUrl.includes("/Auth/logout")) {
+        if (typeof window !== "undefined") {
+          import("@/store/useAuthStore").then((mod) => {
+            mod.useAuthStore.getState().logout().then(() => {
+              const locale = window.location.pathname.split("/")[1] || "az";
+              window.location.href = `/${locale}/login?expired=true`;
+            });
+          });
+        }
+      }
+
       // If it is an admin request/path, ensure we propagate validation (400) or auth (401/403) errors cleanly 
       // without triggering any automatic logout redirect logic
       if ((status === 400 || status === 401 || status === 403) && (isUrlAdmin || isPathAdmin)) {

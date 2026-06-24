@@ -3,9 +3,9 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, ShoppingBag, User, Heart, Truck, ShieldCheck } from "lucide-react";
+import { Search, ShoppingBag, User, Heart, Truck, ShieldCheck, Menu, X } from "lucide-react";
 import { useCartCount } from "@/store/useCartStore";
-import { useAuth } from "@/store/useAuthStore";
+import { useAuth, useAuthStore } from "@/store/useAuthStore";
 import { useFavorites } from "@/store/useFavoritesStore";
 import CartDrawer from "@/components/cart/CartDrawer";
 import { getDictionary } from "@/lib/dictionary";
@@ -23,10 +23,19 @@ export default function Navbar({ locale }: NavbarProps) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [mounted, setMounted] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    const authState = useAuthStore.getState();
+    if (authState.isAuthenticated) {
+      authState.silentRefresh();
+    }
   }, []);
+
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
 
   const dict = getDictionary(locale);
 
@@ -46,26 +55,19 @@ export default function Navbar({ locale }: NavbarProps) {
   const handleLanguageChange = (newLocale: string) => {
     if (typeof window === "undefined") return;
     const pathname = window.location.pathname;
-    const searchParams = window.location.search;
+    const search = window.location.search;
     
-    const segments = pathname.split("/");
+    const segments = pathname.split("/").filter(Boolean);
     const supportedLocales = ["az", "ru", "en"];
     
-    if (segments[1] && supportedLocales.includes(segments[1])) {
-      segments[1] = newLocale;
+    if (segments.length > 0 && supportedLocales.includes(segments[0])) {
+      segments[0] = newLocale;
     } else {
-      segments.splice(1, 0, newLocale);
+      segments.unshift(newLocale);
     }
     
-    const cleanedSegments = [segments[0], segments[1]];
-    for (let i = 2; i < segments.length; i++) {
-      if (!supportedLocales.includes(segments[i]) && segments[i] !== "") {
-        cleanedSegments.push(segments[i]);
-      }
-    }
-    
-    const newPath = cleanedSegments.join("/") + searchParams;
-    router.push(newPath || "/");
+    const newPath = "/" + segments.join("/") + search;
+    router.push(newPath);
   };
 
   const navLinks = [
@@ -94,13 +96,13 @@ export default function Navbar({ locale }: NavbarProps) {
 
       {/* 2. MAIN NAVBAR */}
       <header className="sticky top-0 z-50 bg-white border-b border-slate-100 text-[#0f172a] shadow-xs pointer-events-auto">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-x-12">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-20 flex items-center justify-between gap-x-2 sm:gap-x-6 md:gap-x-12">
           
           {/* Logo Branding */}
           <div className="flex-1 flex justify-start items-center">
             <Link 
               href={`/${locale}`} 
-              className="flex items-center gap-2 font-black text-[#0f172a] text-lg tracking-widest hover:text-red-655 transition-colors duration-300 group shrink-0"
+              className="flex items-center gap-1.5 sm:gap-2 font-black text-[#0f172a] text-sm min-[360px]:text-base sm:text-lg tracking-widest hover:text-red-655 transition-colors duration-300 group shrink-0"
             >
               <div className="flex flex-col gap-0.5 items-center justify-center h-7 w-7 rounded-md bg-red-600/10 group-hover:bg-red-655 group-hover:text-white text-red-600 transition-all">
                 <span className="text-xs font-bold leading-none">JS</span>
@@ -111,7 +113,7 @@ export default function Navbar({ locale }: NavbarProps) {
             </Link>
           </div>
 
-          {/* Menu & Search Container */}
+          {/* Menu & Search Container (Hidden on mobile/tablet) */}
           <div className="hidden lg:flex flex-initial items-center justify-center gap-x-8">
             {/* Navigation Links */}
             <nav className="flex items-center gap-x-8 text-[13px] font-bold text-slate-700 whitespace-nowrap">
@@ -152,9 +154,8 @@ export default function Navbar({ locale }: NavbarProps) {
           </div>
 
           {/* Right Action Icons & Language Selector */}
-          <div className="flex-1 flex justify-end items-center gap-x-6">
-            {/* Right Action Icons Block */}
-            <div className="flex items-center gap-6 shrink-0">
+          <div className="flex-1 flex justify-end items-center gap-x-2 sm:gap-x-4 md:gap-x-6">
+            <div className="flex items-center gap-2.5 sm:gap-4 md:gap-6 shrink-0">
               
               {/* Favorites Icon */}
               <Link 
@@ -169,7 +170,7 @@ export default function Navbar({ locale }: NavbarProps) {
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] font-bold tracking-wide">{dict.navbar.favorites}</span>
+                <span className="text-[10px] font-bold tracking-wide hidden md:block">{dict.navbar.favorites}</span>
               </Link>
 
               {/* Cart Icon */}
@@ -185,16 +186,16 @@ export default function Navbar({ locale }: NavbarProps) {
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] font-bold tracking-wide">{dict.navbar.cart}</span>
+                <span className="text-[10px] font-bold tracking-wide hidden md:block">{dict.navbar.cart}</span>
               </button>
 
               {/* Profile / Account Icon */}
               {mounted && isAuthenticated ? (
-                <div className="flex items-center gap-4 border-l border-slate-100 pl-4">
+                <div className="flex items-center gap-3 md:gap-4 border-l border-slate-100 pl-3 md:pl-4">
                   {isAuthenticated && user?.role === "admin" && (
                     <Link
                       href={`/${locale}/admin/products`}
-                      className="px-3 py-1.5 bg-red-700 hover:bg-red-800 text-white text-[10px] font-black uppercase tracking-wider rounded-md transition-colors shadow-xs hover:shadow-md mr-2 whitespace-nowrap"
+                      className="hidden md:inline-block px-3 py-1.5 bg-red-700 hover:bg-red-800 text-white text-[10px] font-black uppercase tracking-wider rounded-md transition-colors shadow-xs hover:shadow-md mr-2 whitespace-nowrap"
                     >
                       ADMIN PANEL
                     </Link>
@@ -205,14 +206,14 @@ export default function Navbar({ locale }: NavbarProps) {
                     title={dict.navbar.cabinet}
                   >
                     <User className="h-5 w-5 stroke-[1.5]" />
-                    <span className="text-[10px] font-bold tracking-wide">{dict.navbar.cabinet}</span>
+                    <span className="text-[10px] font-bold tracking-wide hidden md:block">{dict.navbar.cabinet}</span>
                   </Link>
                   <button
                     onClick={() => {
                       logout();
                       router.push(`/${locale}`);
                     }}
-                    className="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
+                    className="hidden md:flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
                     title={dict.navbar.logout}
                   >
                     <span className="text-[10px] font-bold uppercase tracking-wider">{dict.navbar.logout}</span>
@@ -225,12 +226,12 @@ export default function Navbar({ locale }: NavbarProps) {
                   title={dict.navbar.login}
                 >
                   <User className="h-5 w-5 stroke-[1.5]" />
-                  <span className="text-[10px] font-bold tracking-wide">{dict.navbar.login}</span>
+                  <span className="text-[10px] font-bold tracking-wide hidden md:block">{dict.navbar.login}</span>
                 </Link>
               )}
 
-              {/* Language Switcher */}
-              <div className="flex items-center border-l border-slate-100 pl-4 gap-2 text-xs font-bold text-slate-400">
+              {/* Language Switcher (Hidden on mobile) */}
+              <div className="hidden md:flex items-center border-l border-slate-100 pl-4 gap-2 text-xs font-bold text-slate-400">
                 <button
                   onClick={() => handleLanguageChange("az")}
                   className={`hover:text-red-655 transition-colors uppercase ${locale === "az" ? "text-slate-900 font-black border-b-2 border-red-600" : ""}`}
@@ -252,11 +253,163 @@ export default function Navbar({ locale }: NavbarProps) {
                   EN
                 </button>
               </div>
+
+              {/* Mobile Menu Hamburger Button */}
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="flex lg:hidden flex-col items-center justify-center text-slate-800 hover:text-red-600 transition-colors p-1 cursor-pointer"
+                aria-label="Toggle menu"
+              >
+                {isMobileMenuOpen ? (
+                  <X className="h-6 w-6 stroke-[1.5]" />
+                ) : (
+                  <Menu className="h-6 w-6 stroke-[1.5]" />
+                )}
+              </button>
               
             </div>
           </div>
         </div>
       </header>
+
+      {/* 3. MOBILE MENU OVERLAY */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-55 flex lg:hidden">
+          {/* Backdrop overlay */}
+          <div
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity duration-300"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+
+          {/* Drawer Content */}
+          <div className="relative mr-auto flex h-full w-[280px] flex-col bg-white p-6 shadow-2xl animate-in slide-in-from-left duration-250 border-r border-slate-100 z-55">
+            {/* Header: Logo and Close button */}
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <Link 
+                href={`/${locale}`} 
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-2 font-black text-[#0f172a] text-sm tracking-widest"
+              >
+                <div className="flex flex-col gap-0.5 items-center justify-center h-6 w-6 rounded bg-red-600/10 text-red-600">
+                  <span className="text-[10px] font-bold leading-none">JS</span>
+                </div>
+                <span>JERSEY<span className="text-red-600 font-extrabold">SHOP</span></span>
+              </Link>
+              <button
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
+              >
+                <X className="h-5 w-5 stroke-[1.5]" />
+              </button>
+            </div>
+
+            {/* Mobile Search */}
+            <form onSubmit={handleSearchSubmit} className="relative mt-6 flex items-center border-b border-slate-200 focus-within:border-black transition-colors bg-transparent w-full">
+              <input
+                type="text"
+                placeholder={dict.navbar.searchPlaceholder}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full text-xs pl-0 pr-8 py-2 bg-transparent border-none focus:ring-0 outline-hidden text-slate-800 placeholder-slate-400"
+              />
+              <button type="submit" className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 flex items-center cursor-pointer">
+                <Search className="h-4 w-4 stroke-[1.8]" />
+              </button>
+            </form>
+
+            {/* Navigation links */}
+            <nav className="mt-8 flex flex-col gap-y-4 text-xs font-bold text-slate-800 uppercase tracking-wider">
+              {navLinks.map((link, idx) => {
+                const isHome = link.href === `/${locale}`;
+                const isActive = isHome ? pathname === link.href : pathname.startsWith(link.href) && pathname !== `/${locale}`;
+
+                return (
+                  <Link
+                    key={idx}
+                    href={link.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`py-2 transition-colors duration-200 hover:text-red-655 ${
+                      isActive ? "text-red-655 font-black pl-2 border-l-2 border-red-600" : ""
+                    }`}
+                  >
+                    {link.name}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Mobile Action/Panel links */}
+            <div className="mt-auto space-y-6 pt-6 border-t border-slate-100">
+              {/* Admin Panel Link for Mobile */}
+              {mounted && isAuthenticated && user?.role === "admin" && (
+                <Link
+                  href={`/${locale}/admin/products`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-center py-2.5 bg-red-700 hover:bg-red-800 text-white text-[10px] font-black uppercase tracking-widest rounded-md transition-colors shadow-xs"
+                >
+                  ADMIN PANEL
+                </Link>
+              )}
+
+              {/* Logout/Login Mobile Button */}
+              {mounted && isAuthenticated ? (
+                <button
+                  onClick={() => {
+                    logout();
+                    setIsMobileMenuOpen(false);
+                    router.push(`/${locale}`);
+                  }}
+                  className="w-full py-2.5 border border-slate-200 hover:border-slate-350 hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-[10px] font-black uppercase tracking-widest rounded-md transition-colors cursor-pointer"
+                >
+                  {dict.navbar.logout}
+                </button>
+              ) : (
+                <Link
+                  href={`/${locale}/login`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-center py-2.5 bg-slate-900 hover:bg-red-600 text-white text-[10px] font-black uppercase tracking-widest rounded-md transition-colors"
+                >
+                  {dict.navbar.login}
+                </Link>
+              )}
+
+              {/* Language selector */}
+              <div className="flex items-center justify-center gap-4 text-xs font-bold text-slate-400">
+                <button
+                  onClick={() => {
+                    handleLanguageChange("az");
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={`hover:text-red-655 transition-colors uppercase ${locale === "az" ? "text-slate-900 font-black border-b-2 border-red-600" : ""}`}
+                >
+                  AZ
+                </button>
+                <span className="text-slate-200">|</span>
+                <button
+                  onClick={() => {
+                    handleLanguageChange("ru");
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={`hover:text-red-655 transition-colors uppercase ${locale === "ru" ? "text-slate-900 font-black border-b-2 border-red-600" : ""}`}
+                >
+                  RU
+                </button>
+                <span className="text-slate-200">|</span>
+                <button
+                  onClick={() => {
+                    handleLanguageChange("en");
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={`hover:text-red-655 transition-colors uppercase ${locale === "en" ? "text-slate-900 font-black border-b-2 border-red-600" : ""}`}
+                >
+                  EN
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      )}
 
       {/* Cart Drawer */}
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />

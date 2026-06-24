@@ -76,7 +76,7 @@ export default function CatalogFilters({
   ];
 
   return (
-    <div className="space-y-6 bg-slate-50/50 border border-slate-100 p-6 rounded-xl text-slate-800">
+    <div className="space-y-6 text-slate-800 md:bg-slate-50/50 md:border md:border-slate-100 md:p-6 md:rounded-xl max-md:bg-transparent max-md:border-none max-md:p-0">
       
       {/* Title */}
       <div className="flex items-center justify-between">

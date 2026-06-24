@@ -2,12 +2,28 @@
 
 import React from "react";
 import Link from "next/link";
+import { getDictionary } from "@/lib/dictionary";
 
 interface FooterProps {
   locale: string;
 }
 
 export default function Footer({ locale }: FooterProps) {
+  const dict = getDictionary(locale);
+
+  // Localized static strings
+  const description = locale === "az" 
+    ? "Premium idman formalarının və dzersilərinin onlayn satış mərkəzi. Ən sevdiyiniz komandaların formaları bir ünvanda."
+    : locale === "en"
+    ? "Premium online store for sports kits and jerseys. Your favorite team's jerseys all in one place."
+    : "Премиальный онлайн-магазин спортивной формы и джерси. Формы ваших любимых команд в одном месте.";
+
+  const navHeader = locale === "az" ? "Kömək və Qaydalar" : locale === "en" ? "Help & Rules" : "Помощь и правила";
+  const contactHeader = locale === "az" ? "Əlaqə" : locale === "en" ? "Contact" : "Контакты";
+  const phoneLabel = locale === "az" ? "Telefon" : locale === "en" ? "Phone" : "Телефон";
+  const emailLabel = locale === "az" ? "E-poçt" : locale === "en" ? "Email" : "E-mail";
+  const followUsHeader = locale === "az" ? "Bizi İzləyin" : locale === "en" ? "Follow Us" : "Подписывайтесь на нас";
+
   return (
     <footer className="bg-white border-t border-slate-100 py-16 text-slate-500 text-xs">
       <div className="max-w-7xl mx-auto px-6">
@@ -28,27 +44,27 @@ export default function Footer({ locale }: FooterProps) {
               </span>
             </Link>
             <p className="text-slate-400 leading-relaxed max-w-xs text-[11px] font-medium">
-              Premium idman formalarının və dzersilərinin onlayn satış mərkəzi. Ən sevdiyiniz komandaların formaları bir ünvanda.
+              {description}
             </p>
           </div>
 
           {/* Column 2: Navigation Links */}
           <div className="space-y-4">
-            <h3 className="text-[10px] font-black uppercase text-slate-800 tracking-widest">Kömək və Qaydalar</h3>
+            <h3 className="text-[10px] font-black uppercase text-slate-800 tracking-widest">{navHeader}</h3>
             <ul className="space-y-2.5 font-bold uppercase tracking-wider text-[10px]">
               <li>
                 <Link href={`/${locale}/help`} className="hover:text-red-600 transition-colors">
-                  KÖMƏK
+                  {dict.footer.help}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/terms`} className="hover:text-red-600 transition-colors">
-                  İSTİFADƏ ŞƏRTLƏRİ
+                  {dict.footer.terms}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/privacy`} className="hover:text-red-600 transition-colors">
-                  MƏXFİLİK SİYASƏTİ
+                  {dict.footer.privacy}
                 </Link>
               </li>
             </ul>
@@ -56,16 +72,16 @@ export default function Footer({ locale }: FooterProps) {
 
           {/* Column 3: Contact Details */}
           <div className="space-y-4">
-            <h3 className="text-[10px] font-black uppercase text-slate-800 tracking-widest">Əlaqə</h3>
+            <h3 className="text-[10px] font-black uppercase text-slate-800 tracking-widest">{contactHeader}</h3>
             <ul className="space-y-2 text-[11px] font-medium text-slate-450">
               <li className="flex flex-col">
-                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Telefon</span>
+                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">{phoneLabel}</span>
                 <a href="tel:+994551234567" className="text-slate-700 hover:text-red-600 transition-colors font-bold mt-0.5">
                   +994 (55) 123-45-67
                 </a>
               </li>
               <li className="flex flex-col pt-1">
-                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">E-poçt</span>
+                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">{emailLabel}</span>
                 <a href="mailto:support@jerseyshop.local" className="text-slate-700 hover:text-red-600 transition-colors font-bold mt-0.5">
                   support@jerseyshop.local
                 </a>
@@ -75,7 +91,7 @@ export default function Footer({ locale }: FooterProps) {
 
           {/* Column 4: Social Links */}
           <div className="space-y-4">
-            <h3 className="text-[10px] font-black uppercase text-slate-800 tracking-widest">Bizi İzləyin</h3>
+            <h3 className="text-[10px] font-black uppercase text-slate-800 tracking-widest">{followUsHeader}</h3>
             <div className="flex items-center gap-3">
               {/* Instagram */}
               <a 
@@ -123,12 +139,8 @@ export default function Footer({ locale }: FooterProps) {
         </div>
 
         {/* Copyright Footer Row */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-400 font-medium text-[11px]">
-          <p>© 2026 JERSEYSHOP. Bütün hüquqlar qorunur.</p>
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Premium Storefront</span>
-          </div>
+        <div className="pt-8 text-center text-slate-400 font-medium text-[11px]">
+          <p>{dict.footer.copyright}</p>
         </div>
 
       </div>

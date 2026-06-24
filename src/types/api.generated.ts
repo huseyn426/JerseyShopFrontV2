@@ -235,6 +235,7 @@ export interface OrderItemDto {
   totalPrice: number;
   productName: string | null;
   productSize: string | null; // string enum value representation or size string
+  productImageUrl: string | null;
 }
 
 export interface OrderDto {

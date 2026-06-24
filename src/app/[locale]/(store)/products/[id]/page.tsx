@@ -151,8 +151,10 @@ export default function ProductDetailsPage({ params }: ProductDetailsPageProps) 
     if (!url) return null;
     if (url.startsWith("http") || url.startsWith("data:")) return url;
     if (url.startsWith("/uploads")) {
-      const base = process.env.NEXT_PUBLIC_IMAGE_BASE_URL || "http://localhost:7084";
-      return `${base}${url}`;
+      return url;
+    }
+    if (url.startsWith("uploads")) {
+      return `/${url}`;
     }
     return url;
   };

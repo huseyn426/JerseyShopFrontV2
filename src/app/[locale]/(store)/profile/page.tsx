@@ -147,8 +147,16 @@ export default function ProfilePage({ params }: PageProps) {
     );
   };
 
-  const getProductMockImage = (name: string | null) => {
-    return "/images/jersey-placeholder.png";
+  const resolveProductImageUrl = (url: string | null | undefined) => {
+    if (!url) return "/images/jersey-placeholder.png";
+    if (url.startsWith("http") || url.startsWith("data:")) return url;
+    if (url.startsWith("/uploads")) {
+      return url;
+    }
+    if (url.startsWith("uploads")) {
+      return `/${url}`;
+    }
+    return url;
   };
 
   if (isProfileLoading || isOrdersLoading) {
@@ -311,7 +319,7 @@ export default function ProfilePage({ params }: PageProps) {
                           <div key={item.id} className="flex gap-4 py-4 first:pt-0 last:pb-0">
                             <div className="relative h-12 w-12 bg-slate-50 rounded-lg overflow-hidden shrink-0 flex items-center justify-center border border-slate-100">
                               <Image
-                                src={getProductMockImage(item.productName)}
+                                src={resolveProductImageUrl(item.productImageUrl)}
                                 alt={item.productName || "Jersey"}
                                 fill
                                 sizes="48px"

@@ -123,7 +123,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             alt={product.name || "Jersey"}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-contain p-6 transition-transform duration-500 group-hover:scale-102"
+            className="object-contain p-4 sm:p-6 transition-transform duration-500 group-hover:scale-102"
             priority={false}
           />
         ) : (
@@ -134,40 +134,40 @@ export default function ProductCard({ product }: ProductCardProps) {
       </Link>
 
       {/* Info Body */}
-      <div className="flex-1 flex flex-col p-5 space-y-4">
+      <div className="flex-1 flex flex-col p-3 sm:p-5 space-y-3 sm:space-y-4">
         <div className="space-y-1">
           {/* Brand/League */}
-          <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          <div className="flex items-center justify-between text-[8px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">
             <span>{product.brand || "JERSEYSHOP"}</span>
             <span>{product.league || "CLUB"}</span>
           </div>
 
           {/* Title */}
           <Link href={`/${locale}/products/${product.id}`} className="block group/title cursor-pointer">
-            <h4 className="text-sm font-bold text-slate-800 hover:text-red-600 transition-colors line-clamp-2 min-h-10">
+            <h4 className="text-xs sm:text-sm font-bold text-slate-800 hover:text-red-655 transition-colors line-clamp-2 min-h-8 sm:min-h-10">
               {product.name}
             </h4>
           </Link>
         </div>
 
         {/* Prices */}
-        <div className="flex items-baseline gap-2">
-          <span className="text-lg font-black text-slate-900 font-mono">{displayPrice} ₼</span>
+        <div className="flex items-baseline gap-1.5 sm:gap-2">
+          <span className="text-sm sm:text-lg font-black text-slate-900 font-mono">{displayPrice} ₼</span>
           {originalPrice && (
-            <span className="text-xs text-slate-400 line-through font-mono">{originalPrice} ₼</span>
+            <span className="text-[10px] sm:text-xs text-slate-400 line-through font-mono">{originalPrice} ₼</span>
           )}
         </div>
 
         {/* Sizes */}
-        <div className="space-y-2">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{dict.catalog.selectSizeLabel}</span>
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="space-y-1.5">
+          <span className="text-[8px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">{dict.catalog.selectSizeLabel}</span>
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
             {sizes.map((size) => (
               <button
                 key={size}
                 type="button"
                 onClick={() => setSelectedSize(size)}
-                className={`min-w-8 h-8 flex items-center justify-center text-xs font-bold rounded-md border transition-all cursor-pointer ${
+                className={`min-w-7 h-7 sm:min-w-8 sm:h-8 flex items-center justify-center text-[10px] sm:text-xs font-bold rounded-md border transition-all cursor-pointer ${
                   selectedSize === size
                     ? "bg-slate-900 border-slate-900 text-white"
                     : "bg-white border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-400"
@@ -183,7 +183,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <button
           onClick={handleAddToCart}
           disabled={isAdding}
-          className="w-full flex items-center justify-center gap-2 py-3 bg-slate-900 hover:bg-red-600 text-white text-xs font-bold uppercase tracking-wider rounded-md transition-colors cursor-pointer disabled:opacity-50"
+          className="w-full flex items-center justify-center gap-2 py-2.5 sm:py-3 bg-slate-900 hover:bg-red-600 text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider rounded-md transition-colors cursor-pointer disabled:opacity-50"
         >
           <ShoppingBag className="h-4 w-4 stroke-[1.5]" />
           <span>{isAdding ? dict.catalog.addingToCart : dict.catalog.addToCartBtn}</span>

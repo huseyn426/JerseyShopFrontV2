@@ -87,8 +87,16 @@ export default function NewProductPage({ params }: PageProps) {
   // Handlers for image upload
   const handleFiles = (files: FileList) => {
     const newImages: LocalImagePreview[] = [];
+    const allowedExtensions = [".png", ".jpg", ".jpeg", ".webp"];
+    const invalidFiles: string[] = [];
+
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
+      const ext = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+      if (!allowedExtensions.includes(ext)) {
+        invalidFiles.push(file.name);
+        continue;
+      }
       if (!file.type.startsWith("image/")) continue;
       
       const previewUrl = URL.createObjectURL(file);
@@ -100,6 +108,16 @@ export default function NewProductPage({ params }: PageProps) {
         displayOrder: images.length + newImages.length,
       });
     }
+
+    if (invalidFiles.length > 0) {
+      const msg = locale === "az"
+        ? `Aşağıdakı faylların formatı dəstəklənmir: ${invalidFiles.join(", ")}. Yalnız PNG, JPG, JPEG və WEBP formatlarına icazə verilir.`
+        : locale === "en"
+        ? `The following files have unsupported formats: ${invalidFiles.join(", ")}. Only PNG, JPG, JPEG, and WEBP formats are allowed.`
+        : `Следующие файлы имеют неподдерживаемый формат: ${invalidFiles.join(", ")}. Разрешены только форматы PNG, JPG, JPEG и WEBP.`;
+      toast.error(msg, { duration: 6000 });
+    }
+
     setImages((prev) => [...prev, ...newImages]);
   };
 

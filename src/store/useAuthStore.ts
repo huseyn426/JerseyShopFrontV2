@@ -24,6 +24,7 @@ interface AuthState {
   login: (credentials: LoginDto) => Promise<AuthResponseDto>;
   register: (dto: RegisterDto) => Promise<AuthResponseDto>;
   logout: () => Promise<void>;
+  silentRefresh: () => Promise<void>;
 }
 
 function decodeJwt(token: string): any {
@@ -42,6 +43,38 @@ function decodeJwt(token: string): any {
   }
 }
 
+let refreshTimeoutId: any = null;
+
+const scheduleRefresh = (refreshFn: () => void, delayMs: number) => {
+  if (refreshTimeoutId) {
+    clearTimeout(refreshTimeoutId);
+  }
+  refreshTimeoutId = setTimeout(refreshFn, delayMs);
+};
+
+const clearRefreshSchedule = () => {
+  if (refreshTimeoutId) {
+    clearTimeout(refreshTimeoutId);
+    refreshTimeoutId = null;
+  }
+};
+
+const getRefreshDelay = (token: string): number => {
+  try {
+    const decoded = decodeJwt(token);
+    if (decoded && decoded.exp) {
+      const expMs = decoded.exp * 1000;
+      const nowMs = Date.now();
+      // Refresh 1 minute (60,000 ms) before expiration
+      const delay = expMs - nowMs - 60000;
+      return delay > 0 ? delay : 10000;
+    }
+  } catch (e) {
+    //
+  }
+  return 14 * 60 * 1000;
+};
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
@@ -52,11 +85,6 @@ export const useAuthStore = create<AuthState>()(
       login: async (credentials: LoginDto) => {
         const response = await apiClient.post<ApiResponse<AuthResponseDto>>("/Auth/login", credentials);
         const authData = response.data.data;
-
-        if (typeof window !== "undefined") {
-          localStorage.setItem("token", authData.token || "");
-          Cookies.set("token", authData.token || "", { expires: 30, path: "/" });
-        }
 
         // Clear client cache upon login
         queryClient.clear();
@@ -83,17 +111,18 @@ export const useAuthStore = create<AuthState>()(
           token: authData.token || null,
         });
 
+        // Schedule silent refresh
+        const delay = getRefreshDelay(authData.token || "");
+        scheduleRefresh(() => {
+          useAuthStore.getState().silentRefresh();
+        }, delay);
+
         return authData;
       },
 
       register: async (dto: RegisterDto) => {
         const response = await apiClient.post<ApiResponse<AuthResponseDto>>("/Auth/register", dto);
         const authData = response.data.data;
-
-        if (typeof window !== "undefined") {
-          localStorage.setItem("token", authData.token || "");
-          Cookies.set("token", authData.token || "", { expires: 30, path: "/" });
-        }
 
         // Clear client cache upon registration
         queryClient.clear();
@@ -120,6 +149,12 @@ export const useAuthStore = create<AuthState>()(
           token: authData.token || null,
         });
 
+        // Schedule silent refresh
+        const delay = getRefreshDelay(authData.token || "");
+        scheduleRefresh(() => {
+          useAuthStore.getState().silentRefresh();
+        }, delay);
+
         return authData;
       },
 
@@ -130,9 +165,7 @@ export const useAuthStore = create<AuthState>()(
           console.error("Backend logout failed:", e);
         } finally {
           if (typeof window !== "undefined") {
-            localStorage.removeItem("token");
             localStorage.removeItem("admin_bypass");
-            Cookies.remove("token", { path: "/" });
           }
           
           // Clear query client cache on logout
@@ -141,6 +174,61 @@ export const useAuthStore = create<AuthState>()(
           // Clear cart store on logout
           useCartStore.getState().clearCart();
           
+          // Clear refresh schedule
+          clearRefreshSchedule();
+
+          set({
+            user: null,
+            isAuthenticated: false,
+            token: null,
+          });
+        }
+      },
+
+      silentRefresh: async () => {
+        try {
+          const response = await apiClient.post<ApiResponse<AuthResponseDto>>("/Auth/refresh-token", { token: "" });
+          const authData = response.data.data;
+
+          const decoded = decodeJwt(authData.token || "");
+          let role: "user" | "admin" = "user";
+          if (decoded && decoded.role) {
+            const roles = Array.isArray(decoded.role) ? decoded.role : [decoded.role];
+            const isAdmin = roles.some((r: string) => r === "Admin" || r === "Manager");
+            if (isAdmin) role = "admin";
+          } else if (authData.email?.toLowerCase().includes("admin") || authData.email?.toLowerCase().includes("manager")) {
+            role = "admin";
+          }
+
+          set({
+            user: {
+              id: authData.userId || "",
+              email: authData.email || "",
+              role: role,
+              firstName: authData.firstName || "",
+              lastName: authData.lastName || "",
+            },
+            isAuthenticated: true,
+            token: authData.token || null,
+          });
+
+          // Schedule next silent refresh
+          const delay = getRefreshDelay(authData.token || "");
+          scheduleRefresh(() => {
+            useAuthStore.getState().silentRefresh();
+          }, delay);
+        } catch (e) {
+          console.error("Silent refresh failed:", e);
+          
+          // Clear query client cache on logout
+          queryClient.clear();
+
+          // Clear cart store on logout
+          useCartStore.getState().clearCart();
+          
+          // Clear refresh schedule
+          clearRefreshSchedule();
+
           set({
             user: null,
             isAuthenticated: false,
@@ -152,6 +240,10 @@ export const useAuthStore = create<AuthState>()(
     {
       name: "jerseyshop-auth-storage",
       storage: createJSONStorage(() => (typeof window !== "undefined" ? localStorage : undefined) as any),
+      partialize: (state) => ({
+        user: state.user,
+        isAuthenticated: state.isAuthenticated,
+      }),
     }
   )
 );
@@ -166,17 +258,6 @@ export function useAuth() {
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  // Sync state token presence on mount to prevent cache issues
-  useEffect(() => {
-    if (mounted) {
-      const token = localStorage.getItem("token");
-      const cookieToken = Cookies.get("token");
-      if (store.isAuthenticated && !token && !cookieToken) {
-        store.logout();
-      }
-    }
-  }, [mounted, store.isAuthenticated, store.logout]);
 
   return {
     user: mounted ? store.user : null,
